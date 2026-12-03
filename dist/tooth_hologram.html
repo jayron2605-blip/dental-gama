@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holograma Dental 3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: transparent;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Outfit', sans-serif;
+            color: #00f2ff;
+        }
+
+        .hologram-container {
+            position: relative;
+            width: 280px;
+            height: 380px;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .tooth-wrapper {
+            width: 100%;
+            height: 100%;
+            animation: float 5s ease-in-out infinite, rotate3d 10s linear infinite;
+            filter: drop-shadow(0 0 15px rgba(0, 242, 255, 0.4));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateX(5deg); }
+            50% { transform: translateY(-25px) rotateX(-5deg); }
+        }
+
+        @keyframes rotate3d {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(45deg); }
+            100% { transform: rotateY(0deg); }
+        }
+
+        .scanner-beam {
+            position: absolute;
+            top: 10%;
+            left: -10%;
+            width: 120%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f2ff, #fff, #00f2ff, transparent);
+            box-shadow: 0 0 20px #00f2ff, 0 0 40px #00f2ff;
+            opacity: 0;
+            z-index: 10;
+            animation: scan 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 10%; opacity: 0; transform: scaleX(0.8); }
+            20% { opacity: 1; transform: scaleX(1); }
+            80% { opacity: 1; transform: scaleX(1); }
+            100% { top: 90%; opacity: 0; transform: scaleX(0.8); }
+        }
+
+        .tooth-svg {
+            width: 100%;
+            height: 100%;
+            stroke: #00f2ff;
+            stroke-width: 0.8;
+            fill: rgba(0, 242, 255, 0.05);
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .particle {
+            position: absolute;
+            background: #00f2ff;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: particle-rise 4s ease-out infinite;
+        }
+
+        @keyframes particle-rise {
+            0% { transform: translate(0, 0); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+        }
+
+        .label {
+            margin-top: 25px;
+            font-weight: 200;
+            letter-spacing: 6px;
+            font-size: 0.75rem;
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.8);
+            animation: pulse-text 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .base-platform {
+            position: absolute;
+            bottom: 50px;
+            width: 120px;
+            height: 10px;
+            background: radial-gradient(ellipse, rgba(0, 242, 255, 0.5) 0%, transparent 70%);
+            filter: blur(5px);
+            animation: pulse-base 5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-base {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.4); opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hologram-container">
+        <div class="scanner-beam"></div>
+        <div class="base-platform"></div>
+        
+        <div class="tooth-wrapper">
+            <svg class="tooth-svg" viewBox="0 0 100 130">
+                <!-- Contorno Wireframe del molar -->
+                <path d="M30,30 Q50,15 70,30 Q85,50 75,80 Q70,105 80,115 L65,120 L55,100 L45,100 L35,120 L20,115 Q30,105 25,80 Q15,50 30,30 Z" 
+                      fill="none" />
+                
+                <!-- Líneas estructurales internas (Simulando 3D) -->
+                <path d="M35,45 Q50,40 65,45" opacity="0.4" stroke-width="0.3" fill="none" />
+                <path d="M32,65 Q50,60 68,65" opacity="0.6" stroke-width="0.3" fill="none" />
+                <path d="M40,85 Q50,82 60,85" opacity="0.4" stroke-width="0.3" fill="none" />
+                
+                <!-- Ejes técnicos -->
+                <path d="M50,15 L50,100" stroke-width="0.2" opacity="0.3" fill="none" />
+                <path d="M35,30 L42,95" stroke-width="0.2" opacity="0.2" fill="none" />
+                <path d="M65,30 L58,95" stroke-width="0.2" opacity="0.2" fill="none" />
+            </svg>
+        </div>
+
+        <div id="particles"></div>
+    </div>
+
+    <div class="label">ANÁLISIS DIGITAL</div>
+
+    <script>
+        const container = document.getElementById('particles');
+        function createParticle() {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 3 + 1;
+            p.style.width = size + 'px'; 
+            p.style.height = size + 'px';
+            p.style.left = (20 + Math.random() * 60) + '%'; // Centered spawn
+            p.style.bottom = '20%';
+            // Random direction slightly up and out
+            p.style.setProperty('--dx', ((Math.random() - 0.5) * 100) + 'px');
+            p.style.setProperty('--dy', (-100 - Math.random() * 100) + 'px');
+            
+            p.style.animationDuration = (2 + Math.random() * 2) + 's';
+            
+            container.appendChild(p);
+            setTimeout(() => p.remove(), 4000);
+        }
+        setInterval(createParticle, 200);
+    </script>
+</body>
+</html>

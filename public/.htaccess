@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# 1. Quitar la extensión .html de la URL (Redirección externa)
+# Si alguien entra a pagina.html, lo manda a /pagina
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([^.]+)\.html\ HTTP
+RewriteRule ^([^.]+)\.html$ $1 [R=301,L]
+
+# 2. Servir el archivo .html internamente (Mapeo interno)
+# Si alguien pide /pagina, el servidor busca pagina.html y lo entrega
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.*)$ $1.html [L]
